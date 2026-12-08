@@ -1,39 +1,26 @@
 import * as THREE from "three";
 
-// 섹션 1 파티클 설정: 모양이나 속도는 여기 값만 바꾸면 됩니다.
+// 여기서 입자 수, 색상, 흩어지는 범위, 애니메이션 시간을 조절하세요.
 const CONFIG = {
-  count: 14000,          // 형태를 만드는 입자 수 (데스크톱)
-  mobileCount: 7000,     // 형태를 만드는 입자 수 (화면 폭 700px 미만)
-  sphereRadius: 1.85,
-  figureRadius: 1.85,    // 피규어 크기
-  figureTilt: 1.35,      // 모델 기본 각도 (라디안)
-  figureSpin: 0.35,      // 피규어 회전 속도 (0이면 정지)
-  enableMorph: false,    // true: 구체 → 피규어 → 플로우 반복 / false: 피규어 유지
-  pointSize: 2.4,        // 입자 크기(px)
+  count: 14000,
+  mobileCount: 7000,
+  figureRadius: 1.85,
+  figureTilt: 1.35,
+  figureSpin: 0.35,
+  pointSize: 2.4,
   opacity: 0.95,
-  mobileOpacity: 0.7,    // 모바일은 글자와 겹치므로 조금 흐리게
-  colorDark: 0xf2bd00,   // 파티클 뒤쪽의 진한 노랑
-  colorLight: 0xfff27a,  // 파티클 앞쪽의 밝은 노랑
-  colorBackground: 0xe0c04a, // 주변 배경 입자
-  offsetRatio: 0.21,    // 넓은 화면에서 구체·피규어를 오른쪽으로 보내는 비율
-  flowSpeed: 0.035,      // 리본이 흐르는 속도
-  interval: 4,           // 다음 형태로 바뀌는 주기(초)
-  transition: 1.5        // 주기 중 변형에 쓰는 시간(초). 나머지는 형태 유지
+  mobileOpacity: 0.7,
+  colorDark: 0xf2bd00,
+  colorLight: 0xfff27a,
+  colorBackground: 0xe0c04a,
+  offsetRatio: 0.21,
+  scatterRadius: 3.4, // 흩어지는 범위 (화면 크기에 맞게 자동 제한)
+  swirlStrength: 0.9, // 소용돌이의 강도 (라디안)
+  holdTime: 3.0, // 캐릭터 형태 유지
+  scatterTime: 1.8, // 흩어지는 시간
+  driftTime: 0.8, // 흩어진 상태 유지
+  gatherTime: 2.4 // 캐릭터로 다시 모이는 시간
 };
-
-// 구체: 입자를 고르게 분포 (위에서 아래 순서)
-function createSpherePoints(count, radius) {
-  const points = [];
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < count; i++) {
-    const y = 1 - ((i + 0.5) / count) * 2;
-    const ring = Math.sqrt(1 - y * y);
-    const theta = goldenAngle * i;
-    const r = radius * (0.97 + Math.random() * 0.06);
-    points.push([Math.cos(theta) * ring * r, y * r, Math.sin(theta) * ring * r]);
-  }
-  return points;
-}
 
 // 첨부된 figure.glb의 두 메시 표면에서 면적 비례로 추출한 14,000개 입자.
 // GLB의 노드 변환을 적용하고 중심과 크기를 정규화했습니다.
@@ -55,117 +42,88 @@ function createFigurePoints(count, radius) {
 }
 
 function createParticleGeometry(count) {
-  const sphere = createSpherePoints(count, CONFIG.sphereRadius);
   const figure = createFigurePoints(count, CONFIG.figureRadius);
-  const flow = new Float32Array(count * 4);   // 흐름 위치, 리본 번호, 두께 방향 2개
+  const scatter = new Float32Array(count * 3);
   const seeds = new Float32Array(count);
-
   for (let i = 0; i < count; i++) {
-    // 가운데가 촘촘한 분포
-    flow[i * 4] = Math.random();
-    flow[i * 4 + 1] = i % 3;
-    flow[i * 4 + 2] = Math.random() + Math.random() - 1;
-    flow[i * 4 + 3] = Math.random() + Math.random() - 1;
+    // 구 내부의 서로 다른 위치로 퍼지도록 고정된 목표 좌표를 생성합니다.
+    const y = Math.random() * 2 - 1;
+    const angle = Math.random() * Math.PI * 2;
+    const ring = Math.sqrt(1 - y * y);
+    const r = 0.22 + 0.78 * Math.cbrt(Math.random());
+    scatter[i * 3] = r * ring * Math.cos(angle);
+    scatter[i * 3 + 1] = r * y;
+    scatter[i * 3 + 2] = r * ring * Math.sin(angle);
     seeds[i] = Math.random();
   }
-
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(sphere.flat(), 3));
-  geometry.setAttribute("aFigure", new THREE.BufferAttribute(figure, 3));
-  geometry.setAttribute("aFlow", new THREE.BufferAttribute(flow, 4));
+  geometry.setAttribute("position", new THREE.BufferAttribute(figure, 3));
+  geometry.setAttribute("aScatter", new THREE.BufferAttribute(scatter, 3));
   geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
   return geometry;
 }
 
 const vertexShader = /* glsl */ `
-  attribute vec3 aFigure;
-  attribute vec4 aFlow;
+  attribute vec3 aScatter;
   attribute float aSeed;
-
   uniform float uTime;
   uniform float uFigureSpin;
   uniform float uFigureTilt;
-  uniform float uToFigure;
-  uniform float uToFlow;
-  uniform float uToSphere;
-  uniform float uFlowWidth;
-  uniform float uFlowSpeed;
+  uniform float uScatter;
+  uniform float uScatterRadius;
+  uniform float uSwirlStrength;
   uniform float uPointSize;
   uniform float uPixelRatio;
-
   varying float vShade;
   varying float vAlpha;
-
   const float PI = 3.14159265;
-
-  // 입자마다 출발 시점을 다르게 해서 한꺼번에 움직이지 않도록 함
-  float stagger(float progress) {
-    float local = clamp((progress - aSeed * 0.35) / 0.65, 0.0, 1.0);
-    return local * local * (3.0 - 2.0 * local);
-  }
 
   vec3 spin(vec3 p, float angle) {
     float c = cos(angle);
     float s = sin(angle);
     return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
   }
-
-  // 위아래 면이 보이도록 앞으로 기울임
   vec3 tilt(vec3 p, float angle) {
     float c = cos(angle);
     float s = sin(angle);
     return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z);
   }
-
   void main() {
-    float toFigure = stagger(uToFigure);
-    float toFlow = stagger(uToFlow);
-    float toSphere = stagger(uToSphere);
-
-    // 구체 (천천히 자전, 표면이 살짝 숨 쉬듯 움직임)
-    vec3 sphere = spin(position, uTime * 0.18);
-    sphere *= 1.0 + 0.025 * sin(uTime * 1.2 + position.y * 4.0 + aSeed * 2.0);
-
-    // 피규어를 세워 보이게 한 후, 수직축으로 천천히 회전
-    vec3 figure = spin(tilt(aFigure, uFigureTilt), uTime * uFigureSpin);
-
-    // 플로우 (가로로 흐르는 리본 3줄)
-    float u = fract(aFlow.x + uTime * uFlowSpeed);
-    float lane = aFlow.y;
-    float x = (u - 0.5) * uFlowWidth;
-    float phase = x * 0.75 + uTime * 0.6 + lane * 2.1;
-    float thickness = 0.2 + 0.16 * sin(x * 1.3 - uTime + lane);
-    vec3 flow = vec3(
-      x,
-      sin(phase) * 0.7 + (lane - 1.0) * 0.4 + aFlow.z * thickness,
-      cos(phase * 0.8) * 0.7 + aFlow.w * 0.3
-    );
-
-    vec3 p = mix(sphere, figure, toFigure);
-    p = mix(p, flow, toFlow);
-    p = mix(p, sphere, toSphere);
-
-    // 변형 중간에만 살짝 흩어졌다가 모임
-    float burst = sin(toFigure * PI) + sin(toFlow * PI) + sin(toSphere * PI);
-    p += vec3(
-      sin(aSeed * 91.0 + uTime * 0.9),
-      cos(aSeed * 57.0 + uTime * 0.8),
-      sin(aSeed * 33.0 + uTime * 0.7)
-    ) * burst * 0.28;
-
-    // 리본 양 끝은 부드럽게 사라지게 해서 순간 이동이 보이지 않도록 함
-    float flowWeight = toFlow * (1.0 - toSphere);
-    float edge = smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.88, 1.0, u));
-    vAlpha = mix(1.0, edge, smoothstep(0.0, 0.15, flowWeight));
-
+    // 입자마다 약간 다른 시점에 흩어지고 모이게 합니다.
+    float t = clamp((uScatter - aSeed * 0.25) / 0.75, 0.0, 1.0);
+    t = t * t * (3.0 - 2.0 * t);
+    vec3 figure = spin(tilt(position, uFigureTilt), uTime * uFigureSpin);
+    vec3 cloud = spin(aScatter, uTime * 0.14 + aSeed * 0.5) * uScatterRadius;
+    cloud.z *= 0.65;
+    cloud += vec3(sin(uTime * 0.9 + aSeed * 51.0),
+                  cos(uTime * 0.8 + aSeed * 73.0),
+                  sin(uTime * 0.7 + aSeed * 37.0)) * 0.12;
+    // t=0일 때는 모델 좌표와 정확히 일치. t=1이면 완전히 흩어집니다.
+    vec3 p = mix(figure, cloud, t);
+    float arc = sin(t * PI);
+    p = spin(p, arc * uSwirlStrength * (0.6 + aSeed * 0.6));
+    p.y += arc * 0.16 * sin(aSeed * 59.0 + uTime);
+    vAlpha = mix(1.0, 0.72, t);
     vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mvPosition;
-    gl_PointSize = uPointSize * uPixelRatio * (0.55 + aSeed * 0.9) * (9.0 / -mvPosition.z);
-
-    // 앞쪽 입자는 밝게, 뒤쪽은 어둡게
+    gl_PointSize = uPointSize * uPixelRatio * (0.55 + aSeed * 0.9) * (9.0 / max(0.1, -mvPosition.z));
     vShade = clamp(0.5 + p.z * 0.28 + (aSeed - 0.5) * 0.35, 0.0, 1.0);
   }
 `;
+
+// 0(캐릭터) → 1(흩어짐) → 0(캐릭터), 주기 경계에서도 연속입니다.
+function scatterProgress(seconds) {
+  const { holdTime, scatterTime, driftTime, gatherTime } = CONFIG;
+  const period = holdTime + scatterTime + driftTime + gatherTime;
+  let t = seconds % period;
+  if (t < holdTime) return 0;
+  t -= holdTime;
+  if (t < scatterTime) return t / Math.max(0.001, scatterTime);
+  t -= scatterTime;
+  if (t < driftTime) return 1;
+  t -= driftTime;
+  return 1 - Math.min(1, t / Math.max(0.001, gatherTime));
+}
 
 const fragmentShader = /* glsl */ `
   uniform vec3 uColorDark;
@@ -1144,7 +1102,7 @@ if (host) {
   const group = new THREE.Group();
   scene.add(group);
 
-  // 중앙의 형태 변환 파티클: 피규어 유지 (선택: 구체 → 피규어 → 플로우 → 구체)
+  // 중앙 파티클: 캐릭터 → 흩어짐 → 캐릭터 반복
   const isMobile = window.innerWidth < 700;
   const morphMaterial = new THREE.ShaderMaterial({
     vertexShader,
@@ -1156,11 +1114,9 @@ if (host) {
       uTime: { value: 0 },
       uFigureSpin: { value: CONFIG.figureSpin },
       uFigureTilt: { value: CONFIG.figureTilt },
-      uToFigure: { value: CONFIG.enableMorph ? 0 : 1 },
-      uToFlow: { value: 0 },
-      uToSphere: { value: 0 },
-      uFlowWidth: { value: 12 },
-      uFlowSpeed: { value: CONFIG.flowSpeed },
+      uScatter: { value: 0 },
+      uScatterRadius: { value: CONFIG.scatterRadius },
+      uSwirlStrength: { value: CONFIG.swirlStrength },
       uPointSize: { value: CONFIG.pointSize },
       uPixelRatio: { value: renderer.getPixelRatio() },
       uColorDark: { value: new THREE.Color(CONFIG.colorDark) },
@@ -1217,9 +1173,12 @@ if (host) {
     // 화면 크기에 맞춰 형태의 크기와 위치를 계산
     const visibleHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const visibleWidth = visibleHeight * camera.aspect;
-    shapeScale = Math.min(1, (visibleWidth * 0.84) / (Math.max(CONFIG.sphereRadius, CONFIG.figureRadius) * 2));
+    shapeScale = Math.min(1, (visibleWidth * 0.84) / (CONFIG.figureRadius * 2));
     shapeOffset = width >= 1000 ? visibleWidth * CONFIG.offsetRatio : 0;
-    morphMaterial.uniforms.uFlowWidth.value = (visibleWidth * 1.25) / shapeScale;
+    // 좁은 화면에서도 흩어진 입자가 지나치게 잘리지 않도록 범위를 제한합니다.
+    morphMaterial.uniforms.uScatterRadius.value = Math.min(
+      CONFIG.scatterRadius, Math.min(visibleWidth, visibleHeight) * 0.42 / Math.max(shapeScale, 0.001)
+    );
     morphMaterial.uniforms.uPixelRatio.value = renderer.getPixelRatio();
   }
   window.addEventListener("resize", resize);
@@ -1230,7 +1189,7 @@ if (host) {
     const frameTime = clock.getDelta();
     const delta = Math.min(frameTime, 0.05);
     // 섹션 1을 벗어났거나 탭이 숨겨지면 렌더링하지 않음
-    if (host.dataset.visible === "false" || document.body.dataset.pageVisibility === "hidden") return;
+    if (host.dataset.visible === "false" || document.hidden || document.body.dataset.pageVisibility === "hidden") return;
 
     elapsed += delta * (reduceMotion ? 0.25 : 1);
     // 느린 기기에서도 주기가 늘어지지 않도록 실제 경과 시간을 사용
@@ -1238,22 +1197,13 @@ if (host) {
     pointer.x += (pointer.targetX - pointer.x) * 0.035;
     pointer.y += (pointer.targetY - pointer.y) * 0.035;
 
-    // 선택적 형태 변환: 0 구체→피규어, 1 피규어→플로우, 2 플로우→구체
-    const step = Math.floor(cycleTime / CONFIG.interval) % 3;
-    const holdTime = CONFIG.interval - CONFIG.transition;
-    const progress = THREE.MathUtils.clamp(((cycleTime % CONFIG.interval) - holdTime) / CONFIG.transition, 0, 1);
-    const stage = (index) => (step > index ? 1 : step === index ? progress : 0);
-
     const uniforms = morphMaterial.uniforms;
     uniforms.uTime.value = elapsed;
-    uniforms.uToFigure.value = CONFIG.enableMorph ? stage(0) : 1;
-    uniforms.uToFlow.value = CONFIG.enableMorph ? stage(1) : 0;
-    uniforms.uToSphere.value = CONFIG.enableMorph ? stage(2) : 0;
-
-    // 플로우일 때는 화면 가운데를 가로지르고, 나머지는 오른쪽에 위치
-    const flowWeight = THREE.MathUtils.smoothstep(uniforms.uToFlow.value, 0, 1)
-      * (1 - THREE.MathUtils.smoothstep(uniforms.uToSphere.value, 0, 1));
-    group.position.x = shapeOffset * (1 - flowWeight) + pointer.x * 0.34;
+    // 모션 감소 설정이 켜져 있으면 캐릭터 형태를 유지합니다.
+    uniforms.uScatter.value = reduceMotion ? 0 : scatterProgress(cycleTime);
+    const spread = THREE.MathUtils.smoothstep(uniforms.uScatter.value, 0, 1);
+    // 흩어질 때는 화면 중앙으로 살짝 이동하고 모이면 원래 위치로 돌아옵니다.
+    group.position.x = shapeOffset * (1 - spread * 0.85) + pointer.x * 0.34;
     group.position.y = -pointer.y * 0.25;
     group.rotation.x = pointer.y * 0.45;
     group.rotation.y = pointer.x * 0.6;
