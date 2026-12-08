@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08090b" />
+  <title>Portfolio — Interactive Experience</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="#section-01" aria-label="처음으로">PORTFOLIO<span>®</span></a>
+      <div class="header-note">DESIGN / 3D / INTERACTIVE</div>
+      <a class="header-link" href="#section-07">LET'S TALK <span>↗</span></a>
+    </header>
+
+    <nav class="side-nav" aria-label="섹션 내비게이션">
+      <span class="nav-current">01</span>
+      <div class="nav-dots">
+        <button class="nav-dot is-active" data-target="section-01" aria-label="섹션 1"></button>
+        <button class="nav-dot" data-target="section-02" aria-label="섹션 2"></button>
+        <button class="nav-dot" data-target="section-03" aria-label="섹션 3"></button>
+        <button class="nav-dot" data-target="section-04" aria-label="섹션 4"></button>
+        <button class="nav-dot" data-target="section-05" aria-label="섹션 5"></button>
+        <button class="nav-dot" data-target="section-06" aria-label="섹션 6"></button>
+        <button class="nav-dot" data-target="section-07" aria-label="섹션 7"></button>
+      </div>
+      <span class="nav-total">07</span>
+    </nav>
+
+    <main>
+      <!-- 01 / THREE.JS INTRO -->
+      <section class="section hero-section" id="section-01" data-section="01">
+        <div class="hero-meta"><span>INDEPENDENT DESIGNER</span><span>SCROLL TO EXPLORE ↓</span></div>
+        <div id="webgl-container" class="webgl-container" aria-label="자동으로 형태가 바뀌는 3D 파티클"></div>
+        <div class="hero-copy">
+          <p class="eyebrow">CREATIVE PORTFOLIO — 2026</p>
+          <h1>간략한 타이틀을<br><span>입력해주세요.</span></h1>
+          <p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>
+            Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.<br>
+            Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+        </div>
+        <div class="hero-bottom"><span>FIG. 01 — DIGITAL FORM STUDY</span><span>MOVE YOUR CURSOR</span></div>
+      </section>
+
+      <!-- 02 / SHORT FILMS
+           Replace YOUTUBE_VIDEO_ID_01~03 with the IDs from each YouTube video URL.
+           Example: youtube.com/shorts/VIDEO_ID -> use only VIDEO_ID.
+      -->
+      <section class="section shorts-section" id="section-02" data-section="02">
+        <div class="section-heading">
+          <div><p class="eyebrow">02 / SELECTED MOTION</p><h2>간략한 타이틀을 입력해주세요.</h2></div>
+          <p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>
+            Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.<br>
+            Ut enim ad minim veniam, quis nostrud exercitation.</p>
+        </div>
+        <div class="shorts-grid">
+          <article class="short-card"><div class="short-media"><iframe src="https://www.youtube-nocookie.com/embed/YOUTUBE_VIDEO_ID_01?playsinline=1&rel=0" title="Short video 01" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe><span class="media-index">01</span></div><div class="media-caption"><span>PROJECT TITLE</span><span>00:15</span></div></article>
+          <article class="short-card"><div class="short-media"><iframe src="https://www.youtube-nocookie.com/embed/YOUTUBE_VIDEO_ID_02?playsinline=1&rel=0" title="Short video 02" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe><span class="media-index">02</span></div><div class="media-caption"><span>PROJECT TITLE</span><span>00:15</span></div></article>
+          <article class="short-card"><div class="short-media"><iframe src="https://www.youtube-nocookie.com/embed/YOUTUBE_VIDEO_ID_03?playsinline=1&rel=0" title="Short video 03" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe><span class="media-index">03</span></div><div class="media-caption"><span>PROJECT TITLE</span><span>00:15</span></div></article>
+        </div>
+      </section>
+
+      <!-- 03 / PROFILE -->
+      <section class="section profile-section" id="section-03" data-section="03">
+        <div class="section-heading"><div><p class="eyebrow">03 / PROFILE</p><h2>간략한 타이틀을 입력해주세요.</h2></div></div>
+        <div class="profile-layout">
+          <div class="profile-image"><img src="assets/profile.jpg" alt="프로필 이미지" style="width:100%;height:100%;object-fit:cover;"></div>
+          <div class="profile-content">
+            <p class="eyebrow">HELLO, I'M YOUR NAME</p>
+            <h3>간략한 타이틀을<br>입력해주세요.</h3>
+            <p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>
+              Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.<br>
+              Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+            <div class="profile-details"><div><span>NAME</span><strong>YOUR NAME</strong></div><div><span>POSITION</span><strong>DESIGNER / CREATOR</strong></div><div><span>LOCATION</span><strong>SEOUL, KOREA</strong></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 / SKILLS & EXPERIENCE -->
+      <section class="section skills-section" id="section-04" data-section="04">
+        <div class="section-heading"><div><p class="eyebrow">04 / CAPABILITIES</p><h2>간략한 타이틀을 입력해주세요.</h2></div><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.<br>Ut enim ad minim veniam, quis nostrud exercitation.</p></div>
+        <div class="quad-grid">
+          <article class="quad-item"><span class="quad-number">01</span><h3>간략한 타이틀을 입력해주세요.</h3><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Ut enim ad minim veniam, quis nostrud.</p><div class="tag-list"><span>UI / UX</span><span>BRANDING</span><span>DESIGN SYSTEM</span></div></article>
+          <article class="quad-item"><span class="quad-number">02</span><h3>간략한 타이틀을 입력해주세요.</h3><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Ut enim ad minim veniam, quis nostrud.</p><div class="tag-list"><span>BLENDER</span><span>3D MODELING</span><span>RENDER</span></div></article>
+          <article class="quad-item"><span class="quad-number">03</span><h3>간략한 타이틀을 입력해주세요.</h3><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Ut enim ad minim veniam, quis nostrud.</p><div class="tag-list"><span>AFTER EFFECTS</span><span>MOTION</span><span>VIDEO</span></div></article>
+          <article class="quad-item"><span class="quad-number">04</span><h3>간략한 타이틀을 입력해주세요.</h3><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Ut enim ad minim veniam, quis nostrud.</p><div class="tag-list"><span>EXPERIENCE</span><span>COLLABORATION</span><span>RESEARCH</span></div></article>
+        </div>
+      </section>
+
+      <!-- 05 / MAIN FILM
+           Replace YOUTUBE_FEATURED_VIDEO_ID with the YouTube video ID.
+      -->
+      <section class="section film-section" id="section-05" data-section="05">
+        <div class="section-heading"><div><p class="eyebrow">05 / FEATURED FILM</p><h2>간략한 타이틀을 입력해주세요.</h2></div><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.<br>Ut enim ad minim veniam, quis nostrud exercitation.</p></div>
+        <div class="film-frame"><iframe src="https://www.youtube-nocookie.com/embed/YOUTUBE_FEATURED_VIDEO_ID?rel=0" title="Featured portfolio film" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe><span class="film-label">PLAY FEATURED PROJECT ↗</span></div>
+      </section>
+
+      <!-- 06 / VISUAL ARCHIVE
+           Place image-01.jpg through image-06.jpg in /assets.
+
+           [이미지 추가하는 방법]
+           1. assets 폴더에 이미지를 넣습니다. 예: image-07.jpg
+           2. 아래 블록을 복사해, 마지막 figure 다음 줄(masonry-grid 안)에 붙여넣습니다.
+           3. 파일명, alt 설명, 제목, 연도를 바꿉니다.
+
+           <figure class="archive-item">
+             <div class="archive-placeholder">
+               <img src="assets/image-07.jpg" alt="프로젝트 이미지 07" style="width:100%;height:100%;object-fit:cover;">
+             </div>
+             <figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption>
+           </figure>
+
+           썸네일 크기(4:3)와 클릭 팝업은 자동으로 적용됩니다.
+      -->
+      <section class="section archive-section" id="section-06" data-section="06">
+        <div class="section-heading"><div><p class="eyebrow">06 / VISUAL ARCHIVE</p><h2>간략한 타이틀을 입력해주세요.</h2></div><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.<br>Ut enim ad minim veniam, quis nostrud exercitation.</p></div>
+        <div class="masonry-grid">
+          <figure class="archive-item"><div class="archive-placeholder tone-one"><img src="assets/image-01.jpg" alt="프로젝트 이미지 01" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item"><div class="archive-placeholder tone-two"><img src="assets/image-02.jpg" alt="프로젝트 이미지 02" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item"><div class="archive-placeholder tone-three"><img src="assets/image-03.jpg" alt="프로젝트 이미지 03" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item"><div class="archive-placeholder tone-four"><img src="assets/image-04.jpg" alt="프로젝트 이미지 04" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item"><div class="archive-placeholder tone-five"><img src="assets/image-05.jpg" alt="프로젝트 이미지 05" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+          <figure class="archive-item"><div class="archive-placeholder tone-six"><img src="assets/image-06.jpg" alt="프로젝트 이미지 06" style="width:100%;height:100%;object-fit:cover;"></div><figcaption><span>PROJECT / VISUAL STUDY</span><span>2026</span></figcaption></figure>
+        </div>
+      </section>
+
+      <!-- 07 / CONTACT -->
+      <section class="section contact-section" id="section-07" data-section="07">
+        <div class="contact-main"><p class="eyebrow">07 / CONTACT</p><h2>간략한 타이틀을<br>입력해주세요.</h2><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.<br>Ut enim ad minim veniam, quis nostrud exercitation.</p><a class="contact-mail" href="mailto:your@email.com">YOUR@EMAIL.COM <span>↗</span></a></div>
+        <div class="contact-bottom"><div class="contact-message"><p class="eyebrow">A MESSAGE</p><p class="lorem">Lorem ipsum dolor sit amet, consectetur adipiscing elit.<br>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.<br>Ut enim ad minim veniam, quis nostrud exercitation.</p></div><div class="contact-links"><a href="#">INSTAGRAM ↗</a><a href="#">BEHANCE ↗</a><a href="#">LINKEDIN ↗</a></div><p class="copyright">© 2026 YOUR NAME. ALL RIGHTS RESERVED.</p></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 우측 하단 맨 위로 버튼 -->
+  <button class="to-top" type="button" aria-label="맨 위로 이동">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <!-- 갤러리 이미지 팝업 -->
+  <dialog class="lightbox" aria-label="이미지 크게 보기">
+    <button class="lightbox-close" type="button" aria-label="닫기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <div class="lightbox-scroll" tabindex="0">
+      <img class="lightbox-image" alt="">
+      <p class="lightbox-message" hidden></p>
+    </div>
+  </dialog>
+
+  <script type="module" src="three-scene.js"></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
