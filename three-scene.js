@@ -3107,9 +3107,10 @@ if (host) {
     uniforms.uFigureIndex.value = state.index;
     uniforms.uFigureAngle.value = state.angle;
     uniforms.uFigureTilt.value = [CONFIG.figureTilt, CONFIG.figure02Tilt, CONFIG.figure03Tilt][state.index];
-    const spread = THREE.MathUtils.smoothstep(uniforms.uScatter.value, 0, 1);
-    // 흩어질 때는 화면 중앙으로 살짝 이동하고 모이면 원래 위치로 돌아옵니다.
-    group.position.x = shapeOffset * (1 - spread * 0.85) + pointer.x * 0.34;
+    // 분산/복원 중에도 피규어의 기준 위치를 유지합니다.
+    // 파티클은 그룹의 로컬 중심을 기준으로 흩어지고 다음 피규어로 모입니다.
+    // 기존 마우스 반응만 유지하며 uScatter에 따른 화면 중앙 이동은 제거합니다.
+    group.position.x = shapeOffset + pointer.x * 0.34;
     group.position.y = -pointer.y * 0.25;
     group.rotation.x = pointer.y * 0.45;
     group.rotation.y = pointer.x * 0.6;
